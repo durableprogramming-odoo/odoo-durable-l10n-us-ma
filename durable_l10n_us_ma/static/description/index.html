@@ -1,0 +1,69 @@
+<section class="container">
+  <h2>Massachusetts Sales, Meals and Rooms</h2>
+  <p>
+    Adds Massachusetts sales, use, meals and room occupancy taxes to the US chart of
+    accounts, with the local options of all 351 cities and towns, and worksheets for
+    the ST-9 and meals returns.
+  </p>
+
+  <h3>The $175 clothing rule, on invoices and at the register</h3>
+  <p>
+    Clothing is taxed only on the part of each article above $175 (M.G.L. c.64H,
+    s.6(k)). A $200 suit owes 6.25% of $25, $1.56; two $100 shirts owe nothing. The
+    rule is a formula tax, so Point of Sale applies it too, with no extra module.
+  </p>
+  <img src="pos-receipt.png" class="img-fluid border"
+       alt="Boston receipt: $1.56 sales tax on a $200 suit, $1.70 state and $0.20 local meals tax on $27.25"/>
+  <p>
+    A Boston receipt: $1.56 on the suit, then $1.70 state meals tax (6.25%) and
+    $0.20 local meals tax (0.75%) on $27.25 of food, each on its own line as
+    DOR's TIR 09-13 allows.
+  </p>
+
+  <h3>Local options for all 351 cities and towns</h3>
+  <p>
+    Local meals rate, local room rate, short-term rental impact fee, Cape Cod and
+    Islands fund and convention center fee, each with its effective date and any
+    pending change, from the DLS Municipal Databank.
+  </p>
+  <img src="municipality-boston.png" class="img-fluid border" alt="Boston's local tax options"/>
+
+  <h3>Selling locations</h3>
+  <p>
+    The local meals excise is owed where you sell, not where the customer lives. Pick a
+    town and a date; the wizard creates a fiscal position for that location and the
+    per-town taxes it maps to. Set it on the Point of Sale (with Flexible Taxes on) or
+    on invoices. Running it again picks up rate changes and archives the old taxes.
+  </p>
+  <img src="location-wizard.png" class="img-fluid border" alt="Selling-location wizard previewing Cambridge"/>
+
+  <h3>ST-9 worksheet</h3>
+  <p>
+    Lines 1 to 16 of the sales and use tax return from posted journal items, with the
+    clothing up to $175 per article on line 2, self-assessed use tax on line 8, and a
+    check against the sales tax actually collected. Lines 11, 13 and 15 are typed in.
+  </p>
+  <img src="st9-worksheet.png" class="img-fluid border" alt="ST-9 worksheet for November"/>
+
+  <h3>Meals worksheet, by location</h3>
+  <p>
+    One row per town: gross sales, exempt, taxable, state tax, local tax and total,
+    with the tax collected per the ledger beside it.
+  </p>
+  <img src="meals-worksheet.png" class="img-fluid border" alt="Meals worksheet with Boston and Cambridge rows"/>
+
+  <h3>Limits</h3>
+  <ul>
+    <li>The worksheets are calculation aids. You review them and file in MassTaxConnect
+        yourself.</li>
+    <li>Unverified: the meals worksheet uses the line numbers of the pre-July 2024
+        ST-MAB-4 return, since DOR has not published line instructions for the MFB
+        return. The worksheet says so. Lines 1a and 1b are not split.</li>
+    <li>A line discount lowers the price the $175 is measured against. That is our
+        reading of the statute's definition of sales price; DOR has no worked example.
+        Global discounts do not lower clothing tax.</li>
+    <li>The August sales tax holiday is not handled.</li>
+  </ul>
+  <p>Sources: M.G.L. c.64H s.1 and s.6(k); DOR ST-9 and ST-MAB-4 instructions; DOR guides
+     to sales and use tax, meals, and room occupancy; DLS Municipal Databank.</p>
+</section>

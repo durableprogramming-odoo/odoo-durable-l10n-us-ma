@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="durable_ma_meals_worksheet_view_form" model="ir.ui.view">
+        <field name="name">durable.ma.meals.worksheet.view.form</field>
+        <field name="model">durable.ma.meals.worksheet</field>
+        <field name="arch" type="xml">
+            <form string="MA Meals Return Worksheet (by location)">
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <div class="text-muted" colspan="2">
+                            File one Meals, Food and Beverage (MFB) return in MassTaxConnect
+                            with a section per location.
+                        </div>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="alert">
+                    Unverified line numbers: DOR publishes line instructions only for the
+                    pre-July 2024 ST-MAB-4 return. These rows use those lines (1 to 6).
+                    Check them against the MFB return before filing. Lines 1a and 1b
+                    (cash and credit sales) are not split here.
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="not unassigned">
+                    Some meals were taxed with the generic MA Meals tax, with no selling
+                    location. Set up the location with the MA Selling Location wizard and
+                    use its fiscal position, then correct those sales.
+                </div>
+                <field name="line_ids" readonly="1">
+                    <list>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="municipality_id"/>
+                        <field name="gross" sum="Total"/>
+                        <field name="exempt" sum="Total"/>
+                        <field name="taxable" sum="Total"/>
+                        <field name="state_tax" sum="Total"/>
+                        <field name="local_tax" sum="Total"/>
+                        <field name="total" sum="Total"/>
+                        <field name="collected" sum="Total"/>
+                    </list>
+                </field>
+                <group>
+                    <group string="All locations">
+                        <field name="total_gross"/>
+                        <field name="total_exempt"/>
+                        <field name="total_taxable"/>
+                        <field name="total_state"/>
+                        <field name="total_local"/>
+                        <field name="total_due"/>
+                    </group>
+                    <group string="Check">
+                        <field name="unassigned" invisible="1"/>
+                        <field name="tax_collected"/>
+                        <field name="difference"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="durable_ma_meals_worksheet_action" model="ir.actions.act_window">
+        <field name="name">MA Meals (MFB, by location)</field>
+        <field name="res_model">durable.ma.meals.worksheet</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="durable_ma_meals_worksheet_menu"
+              name="MA Meals (MFB, by location)"
+              parent="account.menu_finance_reports"
+              action="durable_ma_meals_worksheet_action"
+              sequence="92"/>
+</odoo>

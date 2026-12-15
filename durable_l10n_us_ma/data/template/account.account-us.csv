@@ -1,0 +1,4 @@
+"id","name","code","account_type","reconcile","non_trade"
+"durable_ma_sales_tax_payable","MA Sales and Use Tax Payable","251210","liability_current","False","False"
+"durable_ma_meals_tax_payable","MA Meals Tax Payable","251220","liability_current","False","False"
+"durable_ma_rooms_tax_payable","MA Room Occupancy Excise Payable","251230","liability_current","False","False"

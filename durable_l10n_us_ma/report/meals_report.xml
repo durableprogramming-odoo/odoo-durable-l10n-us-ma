@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_meals" model="ir.actions.report">
+        <field name="name">MA Meals Worksheet</field>
+        <field name="model">durable.ma.meals.worksheet</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">durable_l10n_us_ma.report_meals</field>
+        <field name="report_file">durable_l10n_us_ma.report_meals</field>
+        <field name="print_report_name">'MA meals worksheet %s to %s' % (object.date_from, object.date_to)</field>
+    </record>
+
+    <template id="report_meals">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="ws">
+                <t t-call="web.external_layout">
+                    <t t-set="o" t-value="ws"/>
+                    <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': ws.currency_id}"/>
+                    <div class="page">
+                        <h3>Massachusetts Meals Tax Worksheet, by Location</h3>
+                        <p>
+                            <span t-field="ws.company_id.name"/>,
+                            <span t-field="ws.date_from"/> to <span t-field="ws.date_to"/>
+                        </p>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th class="text-end">1. Gross sales</th>
+                                    <th class="text-end">2. Exempt</th>
+                                    <th class="text-end">3. Taxable</th>
+                                    <th class="text-end">4. State 6.25%</th>
+                                    <th class="text-end">5. Local 0.75%</th>
+                                    <th class="text-end">6. Total</th>
+                                    <th class="text-end">Collected</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="ws.line_ids" t-as="line">
+                                    <td>
+                                        <t t-if="line.municipality_id" t-out="line.municipality_id.display_name"/>
+                                        <strong t-else="">No location set</strong>
+                                    </td>
+                                    <td class="text-end"><span t-out="line.gross" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="line.exempt" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="line.taxable" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="line.state_tax" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="line.local_tax" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="line.total" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="line.collected" t-options="money"/></td>
+                                </tr>
+                                <tr class="border-top fw-bold">
+                                    <td>All locations</td>
+                                    <td class="text-end"><span t-out="ws.total_gross" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="ws.total_exempt" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="ws.total_taxable" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="ws.total_state" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="ws.total_local" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="ws.total_due" t-options="money"/></td>
+                                    <td class="text-end"><span t-out="ws.tax_collected" t-options="money"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="small">
+                            <strong>Unverified line numbers.</strong> DOR publishes line
+                            instructions only for the pre-July 2024 ST-MAB-4 return; these
+                            columns use those lines. Check them against the Meals, Food &amp;
+                            Beverage (MFB) return in MassTaxConnect. Lines 1a and 1b (cash and
+                            credit sales), advance payments and penalties (lines 7 to 10) are
+                            left to the filer.
+                        </p>
+                        <p class="small text-muted">
+                            This worksheet is a calculation aid; review it before filing.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

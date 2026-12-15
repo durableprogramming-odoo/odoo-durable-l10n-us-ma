@@ -1,0 +1,7 @@
+"id","name","country_id","tax_payable_account_id","tax_receivable_account_id"
+"durable_ma_tax_group_sales","MA Sales Tax","base.us","account_account_us_tax_payable","account_account_us_tax_receivable"
+"durable_ma_tax_group_use","MA Use Tax","base.us","account_account_us_tax_payable","account_account_us_tax_receivable"
+"durable_ma_tax_group_meals","MA Meals Tax","base.us","account_account_us_tax_payable","account_account_us_tax_receivable"
+"durable_ma_tax_group_meals_local","MA Local Meals Tax","base.us","account_account_us_tax_payable","account_account_us_tax_receivable"
+"durable_ma_tax_group_rooms","MA Room Occupancy","base.us","account_account_us_tax_payable","account_account_us_tax_receivable"
+"durable_ma_tax_group_exempt","MA Exempt","base.us","account_account_us_tax_payable","account_account_us_tax_receivable"

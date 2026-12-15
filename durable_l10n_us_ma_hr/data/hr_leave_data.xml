@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Massachusetts earned sick time: M.G.L. c.149, s.148C; 940 CMR 33.00.
+        Loaded once (noupdate) so companies can adjust them, for example the
+        benefit year or the "Is Unpaid" flag for employers with fewer than 11
+        employees (940 CMR 33.04(1)).
+    -->
+    <data noupdate="1">
+        <record id="leave_type_earned_sick_time" model="hr.leave.type">
+            <field name="name">MA Earned Sick Time</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation">True</field>
+            <field name="employee_requests">True</field>
+            <field name="request_unit">hour</field>
+            <field name="time_type">leave</field>
+            <field name="unpaid">False</field>
+            <field name="elligible_for_accrual_rate">False</field>
+            <field name="durable_ma_waiting_days">90</field>
+            <field name="durable_ma_min_hours">1</field>
+        </record>
+
+        <record id="leave_type_pfml" model="hr.leave.type">
+            <field name="name">MA Paid Family and Medical Leave (PFML)</field>
+            <field name="company_id" eval="False"/>
+            <field name="requires_allocation">False</field>
+            <field name="request_unit">hour</field>
+            <field name="time_type">leave</field>
+            <!-- The state pays the PFML benefit, not the employer. -->
+            <field name="unpaid">True</field>
+            <field name="elligible_for_accrual_rate">False</field>
+        </record>
+
+        <!-- 1 hour per 30 hours worked, 40 a year, carry over up to 40. -->
+        <record id="accrual_plan_earned_sick_time" model="hr.leave.accrual.plan">
+            <field name="name">MA Earned Sick Time: 1 hour per 30 worked</field>
+            <field name="time_off_type_id" ref="leave_type_earned_sick_time"/>
+            <field name="accrued_gain_time">end</field>
+            <!-- Only hours worked count: unpaid time off is left out. -->
+            <field name="is_based_on_worked_time">True</field>
+            <field name="can_be_carryover">True</field>
+            <field name="carryover_date">year_start</field>
+            <field name="added_value_type">hour</field>
+        </record>
+        <record id="accrual_level_earned_sick_time" model="hr.leave.accrual.level">
+            <field name="accrual_plan_id" ref="accrual_plan_earned_sick_time"/>
+            <field name="milestone_date">creation</field>
+            <field name="start_count">0</field>
+            <field name="frequency">hourly</field>
+            <!-- 1/30 is 0.0333...; see lib/earned_sick_time.py for 0.03334. -->
+            <field name="added_value">0.03334</field>
+            <field name="added_value_type">hour</field>
+            <field name="cap_accrued_time_yearly">True</field>
+            <field name="maximum_leave_yearly">40</field>
+            <field name="action_with_unused_accruals">all</field>
+            <field name="carryover_options">limited</field>
+            <field name="postpone_max_days">40</field>
+        </record>
+
+        <!-- Front-loaded: 40 hours on January 1, no rollover (940 CMR 33.07(4)). -->
+        <record id="accrual_plan_earned_sick_time_frontload" model="hr.leave.accrual.plan">
+            <field name="name">MA Earned Sick Time: 40 hours front-loaded</field>
+            <field name="time_off_type_id" ref="leave_type_earned_sick_time"/>
+            <field name="accrued_gain_time">start</field>
+            <field name="can_be_carryover">False</field>
+            <field name="carryover_date">year_start</field>
+            <field name="added_value_type">hour</field>
+        </record>
+        <record id="accrual_level_earned_sick_time_frontload" model="hr.leave.accrual.level">
+            <field name="accrual_plan_id" ref="accrual_plan_earned_sick_time_frontload"/>
+            <field name="milestone_date">creation</field>
+            <field name="start_count">0</field>
+            <field name="frequency">yearly</field>
+            <field name="yearly_month">1</field>
+            <field name="yearly_day">1</field>
+            <field name="added_value">40</field>
+            <field name="added_value_type">hour</field>
+            <field name="action_with_unused_accruals">lost</field>
+        </record>
+    </data>
+</odoo>

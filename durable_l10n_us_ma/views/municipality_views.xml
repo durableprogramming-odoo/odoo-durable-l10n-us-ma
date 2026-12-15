@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="durable_ma_municipality_view_list" model="ir.ui.view">
+        <field name="name">durable.ma.municipality.view.list</field>
+        <field name="model">durable.ma.municipality</field>
+        <field name="arch" type="xml">
+            <list string="Massachusetts Cities and Towns">
+                <field name="dor_code"/>
+                <field name="name"/>
+                <field name="meals_rate"/>
+                <field name="meals_date"/>
+                <field name="rooms_rate"/>
+                <field name="rooms_date"/>
+                <field name="rooms_pending_rate" optional="hide"/>
+                <field name="rooms_pending_date" optional="hide"/>
+                <field name="impact_fee_rate"/>
+                <field name="cape_fund_rate"/>
+                <field name="convention_center_fee"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="durable_ma_municipality_view_form" model="ir.ui.view">
+        <field name="name">durable.ma.municipality.view.form</field>
+        <field name="model">durable.ma.municipality</field>
+        <field name="arch" type="xml">
+            <form string="Massachusetts City or Town">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Meals (local option)">
+                            <field name="dor_code"/>
+                            <field name="meals_rate"/>
+                            <field name="meals_date"/>
+                            <field name="meals_pending_rate"/>
+                            <field name="meals_pending_date"/>
+                        </group>
+                        <group string="Room occupancy (local option)">
+                            <field name="rooms_rate"/>
+                            <field name="rooms_date"/>
+                            <field name="rooms_pending_rate"/>
+                            <field name="rooms_pending_date"/>
+                        </group>
+                        <group string="Short-term rentals">
+                            <field name="impact_fee_rate"/>
+                            <field name="impact_fee_date"/>
+                            <field name="impact_fee_professionally_managed"/>
+                            <field name="impact_fee_two_three_family"/>
+                        </group>
+                        <group string="Other room fees">
+                            <field name="convention_center_fee"/>
+                            <field name="cape_fund_rate"/>
+                            <field name="cape_fund_date"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Source: DLS Municipal Databank, Local Tax Options reports.
+                        A rate of 0 means the town has not adopted the option.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="durable_ma_municipality_view_search" model="ir.ui.view">
+        <field name="name">durable.ma.municipality.view.search</field>
+        <field name="model">durable.ma.municipality</field>
+        <field name="arch" type="xml">
+            <search string="Massachusetts Cities and Towns">
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('dor_code', '=', self)]"/>
+                <filter name="has_meals" string="Local meals tax" domain="[('meals_rate', '>', 0)]"/>
+                <filter name="has_rooms" string="Local rooms tax" domain="[('rooms_rate', '>', 0)]"/>
+                <filter name="has_impact_fee" string="STR impact fee" domain="[('impact_fee_rate', '>', 0)]"/>
+                <filter name="has_pending" string="Pending change"
+                        domain="['|', ('meals_pending_date', '!=', False), ('rooms_pending_date', '!=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="durable_ma_municipality_action" model="ir.actions.act_window">
+        <field name="name">MA Cities and Towns</field>
+        <field name="res_model">durable.ma.municipality</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="durable_ma_municipality_menu"
+              name="MA Cities and Towns"
+              parent="account.account_account_menu"
+              action="durable_ma_municipality_action"
+              sequence="90"/>
+</odoo>

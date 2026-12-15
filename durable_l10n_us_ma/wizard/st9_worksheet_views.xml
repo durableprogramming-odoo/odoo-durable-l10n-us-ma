@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="durable_ma_st9_worksheet_view_form" model="ir.ui.view">
+        <field name="name">durable.ma.st9.worksheet.view.form</field>
+        <field name="model">durable.ma.st9.worksheet</field>
+        <field name="arch" type="xml">
+            <form string="MA Sales and Use Tax Return Worksheet (ST-9)">
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <div class="text-muted" colspan="2">
+                            File online in MassTaxConnect. Lines follow DOR's ST-9
+                            instructions. Lines 11, 13 and 15 are not in Odoo; enter them
+                            from your records and MassTaxConnect.
+                        </div>
+                    </group>
+                </group>
+                <group>
+                    <group string="Sales">
+                        <field name="line1"/>
+                        <field name="line2"/>
+                        <field name="line3"/>
+                        <field name="line4"/>
+                        <field name="line5"/>
+                        <field name="line6"/>
+                        <field name="line7"/>
+                    </group>
+                    <group string="Use tax and totals">
+                        <field name="line8"/>
+                        <field name="line9"/>
+                        <field name="line10"/>
+                        <field name="line11"/>
+                        <field name="line12"/>
+                        <field name="line13"/>
+                        <field name="line14"/>
+                        <field name="line15"/>
+                        <field name="line16"/>
+                    </group>
+                    <group string="Clothing">
+                        <field name="clothing_sales"/>
+                        <field name="clothing_taxable"/>
+                        <div class="text-muted" colspan="2">
+                            Clothing is taxed only on the part of each article above $175.
+                            The rest is in line 2.
+                        </div>
+                    </group>
+                    <group string="Check">
+                        <field name="tax_collected"/>
+                        <field name="difference"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="durable_ma_st9_worksheet_action" model="ir.actions.act_window">
+        <field name="name">MA Sales and Use Tax (ST-9)</field>
+        <field name="res_model">durable.ma.st9.worksheet</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="durable_ma_st9_worksheet_menu"
+              name="MA Sales and Use Tax (ST-9)"
+              parent="account.menu_finance_reports"
+              action="durable_ma_st9_worksheet_action"
+              sequence="91"/>
+</odoo>

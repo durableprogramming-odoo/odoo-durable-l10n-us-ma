@@ -1,0 +1,6 @@
+{
+  "name": "pos-browser-check",
+  "private": true,
+  "type": "module",
+  "dependencies": { "playwright": "1.57.0" }
+}

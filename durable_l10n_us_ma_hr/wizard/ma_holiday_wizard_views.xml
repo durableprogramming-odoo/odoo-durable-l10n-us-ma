@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="durable_ma_holiday_wizard_view_form" model="ir.ui.view">
+        <field name="name">durable.ma.holiday.wizard.view.form</field>
+        <field name="model">durable.ma.holiday.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Massachusetts Holidays">
+                <p class="text-muted">
+                    Adds the legal holidays in M.G.L. c.4, s.7 for the year, including
+                    Patriots' Day and Juneteenth, with Sunday holidays observed on Monday.
+                    Holidays already present are skipped.
+                </p>
+                <group>
+                    <field name="year" options="{'enable_formatting': false}"/>
+                    <field name="suffolk"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="calendar_id"/>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="durable_ma_holiday_wizard_action" model="ir.actions.act_window">
+        <field name="name">Massachusetts Holidays</field>
+        <field name="res_model">durable.ma.holiday.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="durable_ma_holiday_wizard_menu"
+              name="Massachusetts Holidays"
+              parent="hr_holidays.menu_hr_holidays_configuration"
+              action="durable_ma_holiday_wizard_action"
+              groups="hr_holidays.group_hr_holidays_manager"
+              sequence="98"/>
+</odoo>

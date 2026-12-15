@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_st9" model="ir.actions.report">
+        <field name="name">MA ST-9 Worksheet</field>
+        <field name="model">durable.ma.st9.worksheet</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">durable_l10n_us_ma.report_st9</field>
+        <field name="report_file">durable_l10n_us_ma.report_st9</field>
+        <field name="print_report_name">'ST-9 worksheet %s to %s' % (object.date_from, object.date_to)</field>
+    </record>
+
+    <template id="report_st9">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="ws">
+                <t t-call="web.external_layout">
+                    <t t-set="o" t-value="ws"/>
+                    <div class="page">
+                        <h3>Massachusetts Sales and Use Tax Worksheet (ST-9)</h3>
+                        <p>
+                            <span t-field="ws.company_id.name"/>,
+                            <span t-field="ws.date_from"/> to <span t-field="ws.date_to"/>
+                        </p>
+                        <table class="table table-sm">
+                            <t t-foreach="['line1', 'line2', 'line3', 'line4', 'line5', 'line6', 'line7', 'line8', 'line9', 'line10', 'line11', 'line12', 'line13', 'line14', 'line15', 'line16']" t-as="fname">
+                                <tr>
+                                    <td t-out="ws._fields[fname].get_description(ws.env)['string']"/>
+                                    <td class="text-end"><span t-out="ws[fname]" t-options="{'widget': 'monetary', 'display_currency': ws.currency_id}"/></td>
+                                </tr>
+                            </t>
+                            <tr class="border-top">
+                                <td>Clothing sales (all; the part up to $175 per article is in line 2)</td>
+                                <td class="text-end"><span t-field="ws.clothing_sales"/></td>
+                            </tr>
+                            <tr>
+                                <td>Clothing over $175 per article (taxable, in line 6)</td>
+                                <td class="text-end"><span t-field="ws.clothing_taxable"/></td>
+                            </tr>
+                            <tr>
+                                <td>Sales tax collected per the ledger</td>
+                                <td class="text-end"><span t-field="ws.tax_collected"/></td>
+                            </tr>
+                            <tr>
+                                <td>Collected minus line 7</td>
+                                <td class="text-end"><span t-field="ws.difference"/></td>
+                            </tr>
+                        </table>
+                        <p class="small text-muted">
+                            Lines follow DOR's Form ST-9 instructions. Lines 11, 13 and 15 are
+                            entered by hand. This worksheet is a calculation aid; review it
+                            before filing in MassTaxConnect.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

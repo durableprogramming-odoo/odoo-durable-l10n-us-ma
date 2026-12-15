@@ -1,0 +1,52 @@
+<section class="container">
+  <h2>Massachusetts Time Off</h2>
+  <p>
+    Massachusetts earned sick time (M.G.L. c.149, s.148C; 940 CMR 33.00), a PFML leave
+    type and the state's legal holidays.
+  </p>
+
+  <h3>Earned sick time</h3>
+  <p>
+    An "MA Earned Sick Time" leave type in hours. It can be used from the 90th calendar
+    day after the first contract date, in steps of at least one hour.
+  </p>
+  <img src="sick-time-type.png" class="img-fluid border" alt="MA Earned Sick Time leave type"/>
+  <p>Two accrual plans:</p>
+  <ul>
+    <li>One hour per 30 hours worked (0.03334 an hour), capped at 40 hours a year, with up
+        to 40 hours carried over on January 1.</li>
+    <li>40 hours front-loaded each January 1, nothing carried over (940 CMR 33.07(4)).</li>
+  </ul>
+  <img src="sick-time-plan.png" class="img-fluid border" alt="Accrual plan: 1 hour per 30 worked"/>
+
+  <h3>PFML</h3>
+  <p>
+    An "MA Paid Family and Medical Leave (PFML)" leave type, unpaid in Odoo because the
+    state pays the benefit. No allocation needed.
+  </p>
+
+  <h3>Legal holidays</h3>
+  <p>
+    Adds a year's legal holidays (M.G.L. c.4, s.7), including Patriots' Day and
+    Juneteenth. A Sunday holiday is observed on the Monday. Running it again for the
+    same year adds nothing.
+  </p>
+  <img src="holiday-wizard.png" class="img-fluid border" alt="The holiday generator"/>
+  <p>
+    The Suffolk County option adds Evacuation Day (March 17) and Bunker Hill Day
+    (June 17). Moving those two to Monday when they fall on a Sunday is our reading.
+  </p>
+  <img src="public-holidays.png" class="img-fluid border" alt="2026 holidays with the Suffolk County option"/>
+
+  <h3>Limits</h3>
+  <ul>
+    <li>Without Attendances, Odoo accrues on the hours of the employee's working
+        schedule, not hours actually worked. Install Attendances to accrue on check-ins.</li>
+    <li>A front-loaded allocation created on its own start date (a mid-year hire) gets
+        nothing until the next January 1. Use the 1-per-30 plan or a regular allocation
+        for the first partial year.</li>
+    <li>Whether sick time is paid depends on headcount (paid at 11 or more employees);
+        set the leave type's "Is Unpaid" flag to match.</li>
+  </ul>
+  <p>Sources: M.G.L. c.149 s.148C; 940 CMR 33.00; M.G.L. c.4 s.7.</p>
+</section>
