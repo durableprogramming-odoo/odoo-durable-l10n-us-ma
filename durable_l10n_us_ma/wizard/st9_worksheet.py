@@ -75,6 +75,17 @@ class DurableMaSt9Worksheet(models.TransientModel):
     )
     difference = fields.Monetary("Collected minus line 7", compute="_compute_lines")
 
+    @api.model
+    def _pos_session_moves(self, moves):
+        """The POS session entries among ``moves``. Odoo 20 posts them as
+        customer invoices, with sales grouped by tax, so their lines are not
+        articles. Point of Sale is not a dependency: without it, none."""
+        names = [
+            name for name in ("pos_session_sales_id", "pos_session_refunds_id", "pos_session_correction_id")
+            if name in moves._fields
+        ]
+        return moves.filtered(lambda m: any(m[name] for name in names))
+
     def _clothing_taxable(self, ledger, taxes):
         """Part of the clothing sales above $175 per article, in company
         currency, with refunds negative."""
@@ -82,7 +93,11 @@ class DurableMaSt9Worksheet(models.TransientModel):
             return 0.0
         Line = self.env["account.move.line"]
         base_lines = Line.search(ledger.domain + [("tax_ids", "in", taxes.ids)])
-        invoice_lines = base_lines.filtered(lambda l: l.move_id.move_type in ("out_invoice", "out_refund"))
+        session_moves = self._pos_session_moves(base_lines.move_id)
+        invoice_lines = base_lines.filtered(
+            lambda l: l.move_id.move_type in ("out_invoice", "out_refund")
+            and l.move_id not in session_moves
+        )
         total = 0.0
         for line in invoice_lines:
             excess = float(clothing_taxable(line.price_unit, line.quantity, line.discount))
