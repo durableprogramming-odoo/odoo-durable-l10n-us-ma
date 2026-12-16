@@ -6,6 +6,17 @@
     worked" plan to the "Per Hour Worked" accrual that Attendances provides, so
     checked-in hours count instead.
   </p>
+
+  <table class="table table-sm table-bordered">
+    <tbody>
+      <tr><th scope="row">Odoo</th><td>19.0 Community. No Enterprise modules are needed.</td></tr>
+      <tr><th scope="row">Requires</th><td>MA Time Off (<code>durable_l10n_us_ma_hr</code>) and Attendances with its Time Off link (<code>hr_holidays_attendance</code>)</td></tr>
+      <tr><th scope="row">Runs on</th><td>Odoo.sh and your own server. Odoo Online doesn't accept third-party modules.</td></tr>
+      <tr><th scope="row">Licence</th><td>LGPL-3, free</td></tr>
+      <tr><th scope="row">Module</th><td><code>durable_l10n_us_ma_hr_attendance</code></td></tr>
+    </tbody>
+  </table>
+
   <img src="sick-time-plan-attendance.png" class="img-fluid border"
        alt="Accrual plan: 0.03334 hours every worked hour"/>
   <h3>Install</h3>
@@ -18,5 +29,26 @@
     <li>Overtime counts only once it is approved. Massachusetts counts all overtime
         hours (940 CMR 33.03(4)), so approve it or turn overtime approval off.</li>
   </ul>
-  <p>Sources: M.G.L. c.149 s.148C; 940 CMR 33.03.</p>
+  <h3>Can you adapt it for us?</h3>
+  <p>
+    Yes. Write to us through durableprogramming.com with your Odoo version and what you
+    need.
+  </p>
+
+  <h3>Works with</h3>
+  <div class="row">
+    <div class="col-md-6">
+      <h4>MA Time Off (<code>durable_l10n_us_ma_hr</code>)</h4>
+      <p>Free. Earned sick time accrual, a PFML leave type and the Massachusetts legal holidays.</p>
+    </div>
+    <div class="col-md-6">
+      <h4>Massachusetts Payroll (<code>durable_payroll_us_ma</code>)</h4>
+      <p>Paid. Circular M withholding, PFML and DUA contributions on every payslip, with the PFML and DUA quarterly files. Needs US Federal Payroll (<code>durable_payroll_us</code>).</p>
+    </div>
+  </div>
+
+  <h3>Log</h3>
+  <p><strong>19.0.1.0.0</strong> · December 2026. First release.</p>
+
+  <p class="text-muted small">Sources: M.G.L. c.149 s.148C; 940 CMR 33.03.</p>
 </section>

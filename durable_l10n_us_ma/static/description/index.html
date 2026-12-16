@@ -6,12 +6,26 @@
     the ST-9 and meals returns.
   </p>
 
+  <table class="table table-sm table-bordered">
+    <tbody>
+      <tr><th scope="row">Odoo</th><td>19.0 Community. No Enterprise modules are needed.</td></tr>
+      <tr><th scope="row">Requires</th><td>The US chart of accounts (<code>l10n_us_account</code>) and Python taxes (<code>account_tax_python</code>), both part of Odoo</td></tr>
+      <tr><th scope="row">Runs on</th><td>Odoo.sh and your own server. Odoo Online doesn't accept third-party modules.</td></tr>
+      <tr><th scope="row">Tests</th><td>31 automated tests</td></tr>
+      <tr><th scope="row">Licence</th><td>LGPL-3, free</td></tr>
+      <tr><th scope="row">Module</th><td><code>durable_l10n_us_ma</code></td></tr>
+    </tbody>
+  </table>
+
   <h3>The $175 clothing rule, on invoices and at the register</h3>
   <p>
     Clothing is taxed only on the part of each article above $175 (M.G.L. c.64H,
     s.6(k)). A $200 suit owes 6.25% of $25, $1.56; two $100 shirts owe nothing. The
     rule is a formula tax, so Point of Sale applies it too, with no extra module.
   </p>
+  <img src="pos-order.png" class="img-fluid border"
+       alt="Point of Sale order: a wool suit, a lobster roll and a coffee, $3.46 in taxes on $227.25"/>
+  <p class="text-muted small">At the register: a $200 suit, a lobster roll and a coffee in Boston.</p>
   <img src="pos-receipt.png" class="img-fluid border"
        alt="Boston receipt: $1.56 sales tax on a $200 suit, $1.70 state and $0.20 local meals tax on $27.25"/>
   <p>
@@ -26,7 +40,10 @@
     Islands fund and convention center fee, each with its effective date and any
     pending change, from the DLS Municipal Databank.
   </p>
+  <img src="municipalities.png" class="img-fluid border" alt="MA Cities and Towns list: DOR code, name, local meals and room rates with their effective dates"/>
+  <p class="text-muted small">Invoicing › Configuration › MA Cities and Towns: all 351, with each rate's effective date.</p>
   <img src="municipality-boston.png" class="img-fluid border" alt="Boston's local tax options"/>
+  <p class="text-muted small">Boston's local options.</p>
 
   <h3>Selling locations</h3>
   <p>
@@ -52,6 +69,27 @@
   </p>
   <img src="meals-worksheet.png" class="img-fluid border" alt="Meals worksheet with Boston and Cambridge rows"/>
 
+  <h3>Getting started</h3>
+  <h4>1. Install</h4>
+  <p>
+    Activate MA Sales, Meals and Rooms. A company already on the US chart of accounts gets
+    the Massachusetts taxes on install; any other company gets them when it loads the US
+    chart.
+  </p>
+  <h4>2. Configure</h4>
+  <p>
+    Give clothing products the "MA Sales 6.25% (clothing over $175)" tax and other taxable
+    goods "MA Sales 6.25%", in place of the US chart's generic 6.25%, which the worksheets
+    don't count. For meals, open Invoicing › Configuration › MA Selling Location, pick your
+    town and a date, and set the fiscal position it creates on your Point of Sale or
+    invoices.
+  </p>
+  <h4>3. Use</h4>
+  <p>
+    Sell as usual. At the end of the period open Invoicing › Reporting › MA Sales and Use
+    Tax (ST-9) or MA Meals (MFB, by location), and copy the figures into MassTaxConnect.
+  </p>
+
   <h3>Limits</h3>
   <ul>
     <li>The worksheets are calculation aids. You review them and file in MassTaxConnect
@@ -64,6 +102,31 @@
         Global discounts do not lower clothing tax.</li>
     <li>The August sales tax holiday is not handled.</li>
   </ul>
-  <p>Sources: M.G.L. c.64H s.1 and s.6(k); DOR ST-9 and ST-MAB-4 instructions; DOR guides
+  <h3>Can you adapt it for us?</h3>
+  <p>
+    Yes. Write to us through durableprogramming.com with your Odoo version and what you
+    need.
+  </p>
+
+  <h3>Works with</h3>
+  <div class="row">
+    <div class="col-md-6">
+      <h4>MA Time Off (<code>durable_l10n_us_ma_hr</code>)</h4>
+      <p>Free. Earned sick time accrual, a PFML leave type and the Massachusetts legal holidays.</p>
+    </div>
+    <div class="col-md-6">
+      <h4>Massachusetts Payroll (<code>durable_payroll_us_ma</code>)</h4>
+      <p>Paid. Circular M withholding, PFML and DUA contributions on every payslip, with the PFML and DUA quarterly files. Needs US Federal Payroll (<code>durable_payroll_us</code>).</p>
+    </div>
+    <div class="col-md-6">
+      <h4>NH Meals and Rentals Tax (<code>durable_l10n_us_nh</code>)</h4>
+      <p>Free. The meals rounding rule on every bill and the DP-14 return worksheet.</p>
+    </div>
+  </div>
+
+  <h3>Log</h3>
+  <p><strong>19.0.1.0.0</strong> · December 2026. First release.</p>
+
+  <p class="text-muted small">Sources: M.G.L. c.64H s.1 and s.6(k); DOR ST-9 and ST-MAB-4 instructions; DOR guides
      to sales and use tax, meals, and room occupancy; DLS Municipal Databank.</p>
 </section>
