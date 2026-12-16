@@ -39,8 +39,10 @@ for (const [name, products, discount, expTax, expTotal] of cases) {
   await page.locator(".paymentmethods").getByText("Cash", { exact: true }).click();
   await page.waitForTimeout(500);
   await page.getByRole("button", { name: /Validate/ }).first().click();
-  await page.getByRole("button", { name: /New Order/ }).first().waitFor({ timeout: 30000 });
-  await page.getByRole("button", { name: /New Order/ }).first().click();
+  // "New Order" on Odoo 19, "Continue" on 20.
+  const next = page.getByRole("button", { name: /^(New Order|Continue)$/ }).first();
+  await next.waitFor({ timeout: 30000 });
+  await next.click();
   await page.locator(".product-list").getByText("Suit", { exact: true }).first().waitFor();
 }
 console.log(`${bad} receipts differ from the expected amounts`);

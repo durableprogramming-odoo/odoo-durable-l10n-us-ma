@@ -5,12 +5,18 @@ s = env['pos.session'].search([('state', '!=', 'closed')], limit=1)
 s.order_ids.filtered(lambda o: o.state == 'draft').unlink()
 paid = s.order_ids.filtered(lambda o: o.state in ('paid', 'done'))
 receipts = round(sum(paid.mapped('amount_tax')), 2)
-s.post_closing_cash_details(s.cash_register_balance_end)
-s.close_session_from_ui()
-tl = s.move_id.line_ids.filtered('tax_line_id')
+if hasattr(s, 'post_closing_cash_details'):  # Odoo 19
+    s.post_closing_cash_details(s.cash_register_balance_end)
+    s.close_session_from_ui()
+else:  # Odoo 20: counted cash goes in with the close, per payment method
+    cash = s.get_closing_control_data()['default_cash_details']
+    s.close_session_from_ui({cash['id']: cash['amount']})
+# Odoo 19 posts one entry per session; 20 posts sales and refunds apart.
+moves = s.move_ids if 'move_ids' in s._fields else s.move_id
+tl = moves.line_ids.filtered('tax_line_id')
 posted = lambda lines: round(-sum(lines.mapped('balance')), 2)
 cat = lambda c: tl.filtered(lambda l: l.tax_line_id.durable_ma_tax_category == c)
-day = s.move_id.date
+day = moves[:1].date
 st9 = env['durable.ma.st9.worksheet'].create({'date_from': day, 'date_to': day})
 meals = env['durable.ma.meals.worksheet'].create({'date_from': day, 'date_to': day})
 boston = meals.line_ids.filtered(lambda l: l.municipality_id.dor_code == '035')

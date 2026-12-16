@@ -2,7 +2,7 @@
 # End-to-end check of the MA taxes in Point of Sale, in a real browser.
 #
 # 1. Starts Odoo (docker, ../../../distributions) as a separate instance
-#    named "ma" on its own ports, with this product mounted.
+#    (default name "ma") on its own ports, with this product mounted.
 # 2. Creates a fresh database: US company in MA, POS and durable_l10n_us_ma
 #    (account_tax_python and pos_account_tax_python come with it). Sets up a
 #    Boston selling location and a POS that uses its fiscal position.
@@ -13,8 +13,24 @@
 # 5. Opens the meals worksheet and the location wizard in the back office.
 #
 # Needs: docker, node, and a Chromium on the host (CHROME=/path, default:
-# `chromium` on PATH). Usage: tools/pos-browser-check/run.sh [19]
+# `chromium` on PATH).
+#
+# Usage: tools/pos-browser-check/run.sh [-n NAME] [VERSION]
+#   VERSION  Odoo version, default 19.
+#   -n NAME  docker instance name, default "ma" (or $INSTANCE).
+# Ports come from ODOO_HTTP_PORT, MAILPIT_HTTP_PORT and DEBUGPY_PORT,
+# default 8029, 8129 and 5629. For example, for Odoo 20 next to a 19 run:
+#   ODOO_HTTP_PORT=8022 MAILPIT_HTTP_PORT=8122 DEBUGPY_PORT=5622 \
+#     tools/pos-browser-check/run.sh -n ma20 20
 set -euo pipefail
+NAME="${INSTANCE:-ma}"
+while getopts "n:" opt; do
+  case "$opt" in
+    n) NAME="$OPTARG" ;;
+    *) echo "usage: $0 [-n NAME] [VERSION]" >&2; exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
 V="${1:-19}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PRODUCT="$(cd "$HERE/../.." && pwd)"
@@ -25,7 +41,7 @@ export CHROME="${CHROME:-$(readlink -f "$(command -v chromium)")}"
 # Own instance and ports, so it can run next to another stack of the same
 # version.
 export ODOO_HTTP_PORT="${ODOO_HTTP_PORT:-8029}" MAILPIT_HTTP_PORT="${MAILPIT_HTTP_PORT:-8129}" DEBUGPY_PORT="${DEBUGPY_PORT:-5629}"
-ODOO=(./odoo -n ma)
+ODOO=(./odoo -n "$NAME")
 export PORT="$ODOO_HTTP_PORT" DB
 
 cd "$DIST"
