@@ -11,7 +11,7 @@
     "countries": ["us"],
     "depends": ["hr_holidays"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/hr_leave_data.xml",
         "views/hr_leave_type_views.xml",
         "wizard/ma_holiday_wizard_views.xml",

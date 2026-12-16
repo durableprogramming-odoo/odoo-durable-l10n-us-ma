@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_durable_ma_municipality_user,durable.ma.municipality user,durable.ma.municipality,base.group_user,r,
+access_durable_ma_municipality_manager,durable.ma.municipality manager,durable.ma.municipality,account.group_account_manager,crud,
+access_durable_ma_location_wizard,durable.ma.location.wizard,durable.ma.location.wizard,account.group_account_manager,crud,
+access_durable_ma_st9_worksheet,durable.ma.st9.worksheet,durable.ma.st9.worksheet,account.group_account_invoice,crud,
+access_durable_ma_meals_worksheet,durable.ma.meals.worksheet,durable.ma.meals.worksheet,account.group_account_invoice,crud,
+access_durable_ma_meals_worksheet_line,durable.ma.meals.worksheet.line,durable.ma.meals.worksheet.line,account.group_account_invoice,crud,

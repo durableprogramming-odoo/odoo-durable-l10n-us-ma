@@ -11,7 +11,7 @@
     "countries": ["us"],
     "depends": ["l10n_us_account", "account_tax_python"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/durable.ma.municipality.csv",
         "views/account_tax_views.xml",
         "views/municipality_views.xml",

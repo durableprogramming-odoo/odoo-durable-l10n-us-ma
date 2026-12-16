@@ -1,7 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_durable_ma_municipality_user,durable.ma.municipality user,model_durable_ma_municipality,base.group_user,1,0,0,0
-access_durable_ma_municipality_manager,durable.ma.municipality manager,model_durable_ma_municipality,account.group_account_manager,1,1,1,1
-access_durable_ma_location_wizard,durable.ma.location.wizard,model_durable_ma_location_wizard,account.group_account_manager,1,1,1,1
-access_durable_ma_st9_worksheet,durable.ma.st9.worksheet,model_durable_ma_st9_worksheet,account.group_account_invoice,1,1,1,1
-access_durable_ma_meals_worksheet,durable.ma.meals.worksheet,model_durable_ma_meals_worksheet,account.group_account_invoice,1,1,1,1
-access_durable_ma_meals_worksheet_line,durable.ma.meals.worksheet.line,model_durable_ma_meals_worksheet_line,account.group_account_invoice,1,1,1,1
