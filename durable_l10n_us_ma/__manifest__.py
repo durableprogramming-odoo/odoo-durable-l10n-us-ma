@@ -2,7 +2,7 @@
     "name": "MA Sales, Meals and Rooms",
     "summary": "MA sales, meals and room occupancy taxes, the $175 clothing rule, "
     "351 towns' local options, and ST-9 and meals return worksheets",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Accounting/Localizations",
     "website": "https://durableprogramming.com",
     "author": "Durable Programming",

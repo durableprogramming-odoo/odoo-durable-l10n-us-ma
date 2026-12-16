@@ -2,7 +2,7 @@
     "name": "MA Time Off",
     "summary": "Massachusetts earned sick time accrual plans, a PFML leave type "
     "and MA legal holidays",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Human Resources/Time Off",
     "website": "https://durableprogramming.com",
     "author": "Durable Programming",

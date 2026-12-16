@@ -2,7 +2,7 @@
     "name": "MA Sick Time: Attendance",
     "summary": "Accrue Massachusetts earned sick time on hours actually worked "
     "(attendance) instead of scheduled hours",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Human Resources/Time Off",
     "website": "https://durableprogramming.com",
     "author": "Durable Programming",
