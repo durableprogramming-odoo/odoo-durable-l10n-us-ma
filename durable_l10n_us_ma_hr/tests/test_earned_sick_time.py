@@ -54,11 +54,10 @@ class TestEarnedSickTimeOdoo(TransactionCase):
         # hr_holidays on its own, so pin the shipped frequency.
         cls.plan.level_ids.frequency = "hourly"
         cls.calendar = cls.env["resource.calendar"].create({
-            "name": "40 hours, UTC",
-            "tz": "UTC",
+            "name": "40 hours",
             "hours_per_day": 8,
             "attendance_ids": [
-                (0, 0, {"name": f"day {d}", "dayofweek": str(d), "hour_from": 8, "hour_to": 16, "day_period": "morning"})
+                (0, 0, {"dayofweek": str(d), "hour_from": 8, "hour_to": 16})
                 for d in range(5)
             ],
         })
@@ -75,9 +74,8 @@ class TestEarnedSickTimeOdoo(TransactionCase):
             "name": "MA EST",
             "accrual_plan_id": plan.id,
             "employee_id": self.employee.id,
-            "holiday_status_id": self.est_type.id,
+            "work_entry_type_id": self.est_type.id,
             "number_of_days": 0,
-            "allocation_type": "accrual",
             "date_from": date_from,
         })
         allocation.action_approve()
@@ -88,7 +86,7 @@ class TestEarnedSickTimeOdoo(TransactionCase):
         self.assertEqual(level.frequency, "hourly")
         self.assertAlmostEqual(level.added_value, est.ODOO_RATE)
         self.assertEqual(level.maximum_leave_yearly, 40)
-        self.assertEqual(level.postpone_max_days, 40)
+        self.assertEqual(level.max_carriedover_duration, 40)
         self.assertTrue(self.plan.is_based_on_worked_time)
         self.assertTrue(self.pfml_type.unpaid)
         self.assertFalse(self.pfml_type.requires_allocation)
@@ -99,7 +97,7 @@ class TestEarnedSickTimeOdoo(TransactionCase):
         # Four weeks, 160 scheduled hours, and no attendance recorded at all.
         with freeze_time("2026-02-02"):
             allocation._update_accrual()
-        self.assertAlmostEqual(allocation.number_of_hours_display, 160 * est.ODOO_RATE, places=2)
+        self.assertAlmostEqual(allocation.number_of_hours, 160 * est.ODOO_RATE, places=2)
 
     def test_unpaid_time_off_does_not_accrue(self):
         with freeze_time("2026-01-05"):
@@ -107,26 +105,26 @@ class TestEarnedSickTimeOdoo(TransactionCase):
             leave = self.env["hr.leave"].create({
                 "name": "PFML",
                 "employee_id": self.employee.id,
-                "holiday_status_id": self.pfml_type.id,
+                "work_entry_type_id": self.pfml_type.id,
                 "request_date_from": "2026-01-07",
                 "request_date_to": "2026-01-07",
             })
             leave.action_approve()
         with freeze_time("2026-02-02"):
             allocation._update_accrual()
-        self.assertAlmostEqual(allocation.number_of_hours_display, 152 * est.ODOO_RATE, places=2)
+        self.assertAlmostEqual(allocation.number_of_hours, 152 * est.ODOO_RATE, places=2)
 
     def test_yearly_cap_and_carryover(self):
         with freeze_time("2026-01-01"):
             allocation = self._allocation(self.plan, "2026-01-01")
         with freeze_time("2026-12-31"):
             allocation._update_accrual()
-        self.assertAlmostEqual(allocation.number_of_hours_display, 40.0, places=2)
+        self.assertAlmostEqual(allocation.number_of_hours, 40.0, places=2)
         # January 2027: 40 hours carried over, accrual starts again. 2027-01-01
         # to 2027-02-01 has 21 working days (168 hours).
         with freeze_time("2027-02-01"):
             allocation._update_accrual()
-        self.assertAlmostEqual(allocation.number_of_hours_display, 40 + 168 * est.ODOO_RATE, places=1)
+        self.assertAlmostEqual(allocation.number_of_hours, 40 + 168 * est.ODOO_RATE, places=1)
 
     def test_frontload_created_before_year_start(self):
         # Allocation entered in December for the year starting January 1:
@@ -135,39 +133,42 @@ class TestEarnedSickTimeOdoo(TransactionCase):
             allocation = self._allocation(self.frontload, "2026-01-01")
         with freeze_time("2026-01-01"):
             allocation._update_accrual()
-        self.assertAlmostEqual(allocation.number_of_hours_display, 40.0, places=2)
+        self.assertAlmostEqual(allocation.number_of_hours, 40.0, places=2)
 
-    def test_frontload_mid_year_gap(self):
+    def test_frontload_mid_year_prorated(self):
         # A finding, not a wish: an allocation created on its own start date
-        # (a mid-year hire) gets nothing from the cron until the next
-        # January 1, because hr_holidays sets its next run to that date.
-        # Mid-year hires need the 1-per-30 plan or a regular allocation for
-        # the first partial year (see README).
+        # (a mid-year hire) gets a share of the 40 hours prorated on the days
+        # left in the year (184 of 365 from July 1) on the next cron run,
+        # then 40 hours on January 1. On 19.0 it got nothing until January 1.
         with freeze_time("2026-07-01"):
             allocation = self._allocation(self.frontload, "2026-07-01")
+        self.assertAlmostEqual(allocation.number_of_hours, 0.0, places=2)
+        with freeze_time("2026-07-02"):
+            allocation._update_accrual()
+        self.assertAlmostEqual(allocation.number_of_hours, 40 * 184 / 365, places=2)
         with freeze_time("2026-12-31"):
             allocation._update_accrual()
-        self.assertAlmostEqual(allocation.number_of_hours_display, 0.0, places=2)
+        self.assertAlmostEqual(allocation.number_of_hours, 40 * 184 / 365, places=2)
         with freeze_time("2027-01-01"):
             allocation._update_accrual()
-        self.assertAlmostEqual(allocation.number_of_hours_display, 40.0, places=2)
+        self.assertAlmostEqual(allocation.number_of_hours, 40.0, places=2)
 
     def _sick_leave(self, day, hours=None):
         vals = {
             "name": "sick",
             "employee_id": self.employee.id,
-            "holiday_status_id": self.est_type.id,
+            "work_entry_type_id": self.est_type.id,
             "request_date_from": day,
             "request_date_to": day,
         }
         if hours:
-            vals.update({"request_unit_hours": True, "request_hour_from": 8, "request_hour_to": 8 + hours})
+            vals.update({"request_duration": "specific", "request_hour_from": 8, "request_hour_to": 8 + hours})
         return self.env["hr.leave"].create(vals)
 
     def test_waiting_period(self):
         self.env["hr.leave.allocation"].create({
-            "name": "EST", "employee_id": self.employee.id, "holiday_status_id": self.est_type.id,
-            "number_of_days": 5, "allocation_type": "regular", "date_from": "2026-01-01",
+            "name": "EST", "employee_id": self.employee.id, "work_entry_type_id": self.est_type.id,
+            "number_of_days": 5, "date_from": "2026-01-01",
         }).action_approve()
         # Hired 2026-01-01: first use 2026-04-01.
         with self.assertRaises(ValidationError):
@@ -176,8 +177,8 @@ class TestEarnedSickTimeOdoo(TransactionCase):
 
     def test_minimum_one_hour(self):
         self.env["hr.leave.allocation"].create({
-            "name": "EST", "employee_id": self.employee.id, "holiday_status_id": self.est_type.id,
-            "number_of_days": 5, "allocation_type": "regular", "date_from": "2026-01-01",
+            "name": "EST", "employee_id": self.employee.id, "work_entry_type_id": self.est_type.id,
+            "number_of_days": 5, "date_from": "2026-01-01",
         }).action_approve()
         with self.assertRaises(ValidationError):
             self._sick_leave("2026-06-02", hours=0.5)

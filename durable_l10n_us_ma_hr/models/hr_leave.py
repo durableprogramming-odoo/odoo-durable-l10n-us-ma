@@ -8,12 +8,12 @@ from odoo.tools import float_compare
 class HrLeave(models.Model):
     _inherit = "hr.leave"
 
-    @api.constrains("holiday_status_id", "employee_id", "request_date_from", "number_of_hours")
+    @api.constrains("work_entry_type_id", "employee_id", "request_date_from", "number_of_hours")
     def _check_durable_ma_rules(self):
         for leave in self:
-            leave_type = leave.holiday_status_id
+            leave_type = leave.work_entry_type_id
             if leave_type.durable_ma_waiting_days and leave.employee_id:
-                hired = leave.employee_id.sudo()._get_first_contract_date(no_gap=True)
+                hired = leave.employee_id.sudo()._get_first_contract_date()
                 start = leave.request_date_from or (leave.date_from and leave.date_from.date())
                 if hired and start:
                     first_day = hired + datetime.timedelta(days=leave_type.durable_ma_waiting_days)

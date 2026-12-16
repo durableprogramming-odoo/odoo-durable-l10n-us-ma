@@ -1,6 +1,6 @@
 {
     "name": "MA Time Off",
-    "summary": "Massachusetts earned sick time accrual plans, a PFML leave type "
+    "summary": "Massachusetts earned sick time accrual plans, a PFML time type "
     "and MA legal holidays",
     "version": "20.0.1.0.0",
     "category": "Human Resources/Time Off",
@@ -13,7 +13,7 @@
     "data": [
         "security/ir.access.csv",
         "data/hr_leave_data.xml",
-        "views/hr_leave_type_views.xml",
+        "views/hr_work_entry_type_views.xml",
         "wizard/ma_holiday_wizard_views.xml",
     ],
     "installable": True,

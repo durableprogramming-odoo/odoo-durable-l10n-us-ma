@@ -74,7 +74,7 @@ class TestMaHolidayWizard(TransactionCase):
         self.assertEqual(self._count(), before + 14)
 
     def test_times_are_local_midnight(self):
-        self.env.company.resource_calendar_id.tz = "America/New_York"
+        self.env.company.tz = "America/New_York"
         self.env["durable.ma.holiday.wizard"].create({"year": 2026}).action_generate()
         patriots = self.env["resource.calendar.leaves"].search([
             ("name", "=", "Patriots' Day"), ("company_id", "=", self.env.company.id),

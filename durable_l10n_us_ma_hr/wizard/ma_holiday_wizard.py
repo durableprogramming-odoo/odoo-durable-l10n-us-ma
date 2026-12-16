@@ -37,8 +37,7 @@ class DurableMaHolidayWizard(models.TransientModel):
     )
 
     def _tz(self):
-        calendar = self.calendar_id or self.company_id.resource_calendar_id
-        return pytz.timezone(calendar.tz or "America/New_York")
+        return pytz.timezone(self.company_id.tz or "America/New_York")
 
     def _holiday_vals(self):
         tz = self._tz()

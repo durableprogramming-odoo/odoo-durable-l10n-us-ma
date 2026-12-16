@@ -16,11 +16,10 @@ class TestWorkedHours(TransactionCase):
         cls.plan = cls.env.ref("durable_l10n_us_ma_hr.accrual_plan_earned_sick_time")
         cls.est_type = cls.env.ref("durable_l10n_us_ma_hr.leave_type_earned_sick_time")
         cls.calendar = cls.env["resource.calendar"].create({
-            "name": "40 hours, UTC",
-            "tz": "UTC",
+            "name": "40 hours",
             "hours_per_day": 8,
             "attendance_ids": [
-                (0, 0, {"name": f"day {d}", "dayofweek": str(d), "hour_from": 8, "hour_to": 16, "day_period": "morning"})
+                (0, 0, {"dayofweek": str(d), "hour_from": 8, "hour_to": 16})
                 for d in range(5)
             ],
         })
@@ -37,9 +36,8 @@ class TestWorkedHours(TransactionCase):
                 "name": "MA EST",
                 "accrual_plan_id": self.plan.id,
                 "employee_id": self.employee.id,
-                "holiday_status_id": self.est_type.id,
+                "work_entry_type_id": self.est_type.id,
                 "number_of_days": 0,
-                "allocation_type": "accrual",
                 "date_from": "2026-01-05",
             })
             allocation.action_approve()
@@ -51,4 +49,4 @@ class TestWorkedHours(TransactionCase):
         })
         with freeze_time("2026-01-12"):
             allocation._update_accrual()
-        self.assertAlmostEqual(allocation.number_of_hours_display, 6 * ODOO_RATE, places=3)
+        self.assertAlmostEqual(allocation.number_of_hours, 6 * ODOO_RATE, places=3)

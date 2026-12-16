@@ -1,8 +1,8 @@
 from odoo import fields, models
 
 
-class HrLeaveType(models.Model):
-    _inherit = "hr.leave.type"
+class HrWorkEntryType(models.Model):
+    _inherit = "hr.work.entry.type"
 
     durable_ma_waiting_days = fields.Integer(
         "Usable After (days)",
