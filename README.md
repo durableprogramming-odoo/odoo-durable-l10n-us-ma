@@ -211,7 +211,8 @@ Patriots' Day (third Monday in April), Memorial Day, Juneteenth, Independence
 Day, Labor Day, Columbus Day, Veterans' Day, Thanksgiving, Christmas. A
 Sunday holiday is observed on Monday. "Suffolk County" adds Evacuation Day
 (March 17) and Bunker Hill Day (June 17); applying the Sunday rule to those
-two is our reading. Running it twice adds nothing.
+two is our reading. Days that already have a holiday, under any name,
+are skipped, so running it twice adds nothing.
 
 Odoo 20 adds the US federal holidays to US companies on its own (a monthly
 cron, or Load Public Holidays). Two holidays can't overlap for the same

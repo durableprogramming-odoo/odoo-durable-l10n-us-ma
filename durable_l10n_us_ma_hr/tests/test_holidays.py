@@ -101,3 +101,23 @@ class TestMaHolidayWizard(TransactionCase):
         self.assertEqual(Leaves.search_count([
             ("name", "=", "Patriots' Day"), ("company_id", "=", company.id),
         ]), 1)
+
+    def test_skips_days_that_already_have_a_holiday(self):
+        # A holiday entered by hand on July 4 under another name: hr_holidays
+        # refuses two holidays on the same working hours, so the wizard
+        # skips that day instead of failing.
+        Leaves = self.env["resource.calendar.leaves"]
+        domain = [("resource_id", "=", False), ("company_id", "=", self.env.company.id),
+                  ("date_from", ">=", "2026-01-01"), ("date_from", "<", "2027-01-02")]
+        Leaves.create({
+            "name": "Fourth of July",
+            "company_id": self.env.company.id,
+            "calendar_id": False,
+            "date_from": datetime.datetime(2026, 7, 4, 4, 0),
+            "date_to": datetime.datetime(2026, 7, 5, 3, 59, 59),
+        })
+        before = Leaves.search_count(domain)
+        self.env["durable.ma.holiday.wizard"].create({"year": 2026}).action_generate()
+        self.assertEqual(Leaves.search_count(domain), before + 11)
+        self.assertFalse(Leaves.search_count([("name", "=", "Independence Day"),
+                                              ("company_id", "=", self.env.company.id)]))
