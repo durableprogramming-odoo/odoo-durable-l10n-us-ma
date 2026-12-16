@@ -5,7 +5,6 @@
         <field name="model">durable.ma.st9.worksheet</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">durable_l10n_us_ma.report_st9</field>
-        <field name="report_file">durable_l10n_us_ma.report_st9</field>
         <field name="print_report_name">'ST-9 worksheet %s to %s' % (object.date_from, object.date_to)</field>
     </record>
 
