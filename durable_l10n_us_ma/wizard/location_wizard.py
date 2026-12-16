@@ -185,13 +185,34 @@ class DurableMaLocationWizard(models.TransientModel):
         fiscal_position.active = True
         return fiscal_position
 
+    def _link_domestic_taxes(self, fiscal_position, replaced):
+        """Keep the company's domestic taxes usable at the location.
+
+        A fiscal position drops a tax it doesn't map unless the tax has no
+        fiscal position or lists this one. A selling location is domestic,
+        so the domestic taxes it doesn't replace (sales tax, for example)
+        pass through unchanged.
+        """
+        domestic = self.company_id.domestic_fiscal_position_id
+        if not domestic:
+            return
+        taxes = self.env["account.tax"].search([
+            ("company_id", "=", self.company_id.id),
+            ("fiscal_position_ids", "in", domestic.ids),
+            ("fiscal_position_ids", "not in", fiscal_position.ids),
+        ]) - replaced
+        taxes.write({"fiscal_position_ids": [Command.link(fiscal_position.id)]})
+
     def _apply(self):
         self.ensure_one()
         fiscal_position = self._fiscal_position()
         wanted = self.env["account.tax"]
+        replaced = self.env["account.tax"]
         for category, rate, xmlids in self._plan():
-            generics = self.env["account.tax"].union(*(self._generic(x) for x in xmlids))
+            generics = self.env["account.tax"].union(self._generic(x) for x in xmlids)
+            replaced |= generics
             wanted |= self._find_or_create_tax(category, rate, generics, fiscal_position)
+        self._link_domestic_taxes(fiscal_position, replaced)
         # Taxes from an earlier run whose rate no longer applies: archive them
         # so they drop out of the mapping. Posted entries keep them.
         stale = fiscal_position.tax_ids.filtered(
