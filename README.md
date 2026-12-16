@@ -2,13 +2,13 @@
 
 ![Massachusetts for Odoo](docs/images/banner.jpg)
 
-Massachusetts localization modules for Odoo Community 19.0, on Community core.
+Massachusetts localization modules for Odoo Community 20.0, on Community core.
 Massachusetts payroll is a separate Durable Programming product.
 
 | Module | Depends on | What it does | License |
 |---|---|---|---|
 | `durable_l10n_us_ma` | `l10n_us_account`, `account_tax_python` | Sales, use, meals and room taxes; the $175 clothing rule; the 351 towns' local options; selling-location wizard; ST-9 and meals worksheets | LGPL-3 |
-| `durable_l10n_us_ma_hr` | `hr_holidays` | Earned sick time leave type and accrual plans, PFML leave type, MA legal holidays | LGPL-3 |
+| `durable_l10n_us_ma_hr` | `hr_holidays` | Earned sick time type and accrual plans, PFML time type, MA legal holidays | LGPL-3 |
 | `durable_l10n_us_ma_hr_attendance` | `durable_l10n_us_ma_hr`, `hr_holidays_attendance` (auto-installs) | Accrues earned sick time on attendance hours instead of scheduled hours | LGPL-3 |
 
 User guide: [docs/user-guide.pdf](docs/user-guide.pdf).
@@ -51,7 +51,7 @@ article above $175: a $200 suit owes 6.25% of $25, $1.56. The rule is per
 article, never per bill, so two $100 shirts owe nothing. Athletic and
 protective clothing is fully taxable; give it the ordinary 6.25% tax.
 
-What `account_tax_python` 19.0 gives a formula (checked in its source):
+What `account_tax_python` 20.0 gives a formula (checked in its source):
 `price_unit`, `quantity`, `base`, `product`, `uom`, plus `min` and `max`.
 
 - `price_unit` is the unit price **after the line discount**
@@ -98,6 +98,12 @@ customer address, so that can't work here. Instead:
 
    Every town gets its own state meals tax, even without a local option,
    because the MFB return asks for sales by location.
+
+   In Odoo 20 a fiscal position drops a tax it doesn't map unless the tax
+   has no fiscal position or lists that one. So the wizard also adds the
+   location to the company's other domestic taxes (MA Sales, clothing,
+   exempt, use), and they pass through unchanged. Taxes created later need
+   the wizard run again, or the location added to their fiscal positions.
 
    ![The wizard previewing Cambridge's rates](docs/images/screens/location-wizard.png)
 3. Use the fiscal position where the sale happens:
@@ -152,7 +158,8 @@ with the generic tax (no location) get their own row and a warning.
 
 M.G.L. c.149, s.148C and 940 CMR 33.00:
 
-- **MA Earned Sick Time** leave type, in hours, usable from the 90th
+- **MA Earned Sick Time** time type (Time Off > Configuration > Time
+  Types), in hours, usable from the 90th
   calendar day after the first contract date, in steps of at least one hour
   (two checks this module adds to `hr.leave`).
 - **Accrual plan "1 hour per 30 worked"**: 0.03334 hours per hour, capped at
@@ -162,9 +169,10 @@ M.G.L. c.149, s.148C and 940 CMR 33.00:
 - **Accrual plan "40 hours front-loaded"** (33.07(4)): 40 hours each
   January 1, nothing carried over.
 - **MA Paid Family and Medical Leave (PFML)**: unpaid in Odoo (the state
-  pays the benefit), no allocation needed.
+  pays the benefit; Pay Rate 0%), no allocation needed.
 - Paid or unpaid sick time depends on headcount (paid at an average of 11 or
-  more employees, 33.04(1)). Use the leave type's "Is Unpaid" flag.
+  more employees, 33.04(1)). For unpaid sick time, set the time type's Pay
+  Rate (Payroll tab) to 0%.
 
 **What hr_holidays counts as "worked".** Tested, not assumed:
 
@@ -187,9 +195,12 @@ hours a week), but not hourly staff whose hours vary.
 **Front-loading and mid-year hires.** An allocation entered before its start
 date (e.g. in December for January 1) gets its 40 hours from the daily cron
 on that date. One created on its own start date, as for a mid-year hire, gets
-nothing until the next January 1: hr_holidays sets its next run to that
-date. For new hires, use the 1-per-30 plan or a regular allocation for the
-first partial year.
+a share of the 40 hours prorated on the days left in the year on the next
+cron run (20.16 hours from July 1: 184 of 365 days), then 40 hours each
+January 1. That share can be less than the 1-per-30 plan would accrue for a
+full-time hire (about 35 hours from July to December), so for new hires the
+1-per-30 plan or a regular allocation for the first partial year is the
+safe choice.
 
 ## Holidays
 
@@ -206,21 +217,22 @@ two is our reading. Running it twice adds nothing.
 
 The commands below assume Durable Programming's development workspace, where each
 product folder sits next to a `distributions/` folder with a docker wrapper for Odoo.
-With a plain Odoo 19 install, put this folder on the addons path and run
+With a plain Odoo 20 install, put this folder on the addons path and run
 `odoo-bin -d test_db -i durable_l10n_us_ma,durable_l10n_us_ma_hr,durable_l10n_us_ma_hr_attendance --test-enable --stop-after-init`.
 
 ```bash
 cd ../../distributions
 export ODOO_HTTP_PORT=8029 MAILPIT_HTTP_PORT=8129 DEBUGPY_PORT=5629
-SHARED_ADDONS=../products/odoo-durable-l10n-us-ma ./odoo -n ma test 19 \
+SHARED_ADDONS=../products/odoo-durable-l10n-us-ma ./odoo -n ma test 20 \
   durable_l10n_us_ma,durable_l10n_us_ma_hr,durable_l10n_us_ma_hr_attendance
 
 # End to end in a real browser: starts a separate "ma" docker stack on its
 # own ports, builds a fresh MA POS database with a Boston location, rings up
 # seven orders from a host Chromium (Playwright), checks each receipt, closes
 # the session, checks the posted entry and both worksheets, then opens the
-# meals worksheet and the location wizard in the back office.
-../products/odoo-durable-l10n-us-ma/tools/pos-browser-check/run.sh 19
+# meals worksheet and the location wizard in the back office. -n sets the
+# instance name; the ports come from the variables exported above.
+../products/odoo-durable-l10n-us-ma/tools/pos-browser-check/run.sh -n ma 20
 ```
 
 The pure-Python rules (`durable_l10n_us_ma/lib`, `durable_l10n_us_ma_hr/lib`)
@@ -240,7 +252,6 @@ holidays on Sundays.
 - Lines 1a/1b of the meals return, and the MFB Excel upload file: its layout
   isn't published where we could find it.
 - POS refunds were checked in unit tests and on invoices, not in the browser.
-- Odoo 20.0 port.
 
 ## State and local meals tax on receipts
 

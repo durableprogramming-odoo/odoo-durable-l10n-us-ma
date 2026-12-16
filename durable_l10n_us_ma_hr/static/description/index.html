@@ -1,16 +1,16 @@
 <section class="container">
   <h2>Massachusetts Time Off</h2>
   <p>
-    Massachusetts earned sick time (M.G.L. c.149, s.148C; 940 CMR 33.00), a PFML leave
+    Massachusetts earned sick time (M.G.L. c.149, s.148C; 940 CMR 33.00), a PFML time
     type and the state's legal holidays.
   </p>
 
   <h3>Earned sick time</h3>
   <p>
-    An "MA Earned Sick Time" leave type in hours. It can be used from the 90th calendar
+    An "MA Earned Sick Time" time type in hours. It can be used from the 90th calendar
     day after the first contract date, in steps of at least one hour.
   </p>
-  <img src="sick-time-type.png" class="img-fluid border" alt="MA Earned Sick Time leave type"/>
+  <img src="sick-time-type.png" class="img-fluid border" alt="MA Earned Sick Time time type"/>
   <p>Two accrual plans:</p>
   <ul>
     <li>One hour per 30 hours worked (0.03334 an hour), capped at 40 hours a year, with up
@@ -21,7 +21,7 @@
 
   <h3>PFML</h3>
   <p>
-    An "MA Paid Family and Medical Leave (PFML)" leave type, unpaid in Odoo because the
+    An "MA Paid Family and Medical Leave (PFML)" time type, unpaid in Odoo because the
     state pays the benefit. No allocation needed.
   </p>
 
@@ -43,10 +43,11 @@
     <li>Without Attendances, Odoo accrues on the hours of the employee's working
         schedule, not hours actually worked. Install Attendances to accrue on check-ins.</li>
     <li>A front-loaded allocation created on its own start date (a mid-year hire) gets
-        nothing until the next January 1. Use the 1-per-30 plan or a regular allocation
+        a share of the 40 hours prorated on the days left in the year, which can be less
+        than the 1-per-30 plan would give. Use the 1-per-30 plan or a regular allocation
         for the first partial year.</li>
     <li>Whether sick time is paid depends on headcount (paid at 11 or more employees);
-        set the leave type's "Is Unpaid" flag to match.</li>
+        set the time type's Pay Rate to match.</li>
   </ul>
   <p>Sources: M.G.L. c.149 s.148C; 940 CMR 33.00; M.G.L. c.4 s.7.</p>
 </section>
