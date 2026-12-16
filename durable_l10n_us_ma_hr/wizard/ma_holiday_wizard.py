@@ -13,7 +13,9 @@ class DurableMaHolidayWizard(models.TransientModel):
     Massachusetts private employers don't have to give these days off or pay
     for them; this is for companies that follow the state calendar. Suffolk
     County's Evacuation Day and Bunker Hill Day are an option. Running it
-    twice for the same year adds nothing the second time.
+    twice for the same year adds nothing the second time. A day that already
+    has a holiday for the company and schedule, under any name, is skipped:
+    two holidays can't overlap for the same working hours.
     """
 
     _name = "durable.ma.holiday.wizard"
@@ -61,14 +63,18 @@ class DurableMaHolidayWizard(models.TransientModel):
         Leaves = self.env["resource.calendar.leaves"].with_company(self.company_id)
         to_create = []
         for vals in self._holiday_vals():
-            exists = Leaves.search_count([
+            # Same test as hr_holidays' overlap constraint: a holiday for all
+            # schedules blocks every schedule, and the reverse. A day that
+            # already has a holiday, under any name, is skipped.
+            domain = [
                 ("resource_id", "=", False),
                 ("company_id", "=", self.company_id.id),
-                ("calendar_id", "=", vals["calendar_id"]),
-                ("name", "=", vals["name"]),
-                ("date_from", "=", vals["date_from"]),
-            ])
-            if not exists:
+                ("date_from", "<=", vals["date_to"]),
+                ("date_to", ">=", vals["date_from"]),
+            ]
+            if vals["calendar_id"]:
+                domain.append(("calendar_id", "in", [vals["calendar_id"], False]))
+            if not Leaves.search_count(domain, limit=1):
                 to_create.append(vals)
         Leaves.create(to_create)
         action = self.env["ir.actions.act_window"]._for_xml_id("hr_holidays.open_view_public_holiday")
