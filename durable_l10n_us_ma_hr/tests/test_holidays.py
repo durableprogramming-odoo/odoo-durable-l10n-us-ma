@@ -82,3 +82,22 @@ class TestMaHolidayWizard(TransactionCase):
         self.assertEqual(len(patriots), 1)
         # Midnight Eastern in April (EDT, UTC-4) is 04:00 UTC.
         self.assertEqual(patriots.date_from, datetime.datetime(2026, 4, 20, 4, 0))
+
+    def test_skips_us_federal_holidays(self):
+        # Odoo 20 loads the US federal holidays for US companies on its own
+        # (a monthly cron). The days both lists share are skipped instead of
+        # failing on hr_holidays' overlap check; Patriots' Day is added.
+        company = self.env.company
+        company.country_id = self.env.ref("base.us")
+        company.tz = "America/New_York"
+        Leaves = self.env["resource.calendar.leaves"]
+        federal = Leaves._prepare_public_holidays_data(
+            datetime.date(2026, 1, 1), datetime.date(2026, 12, 31)
+        )["prepared_public_holidays"][company.id]
+        Leaves.create(federal)
+        before = self._count()
+        self.env["durable.ma.holiday.wizard"].create({"year": 2026}).action_generate()
+        self.assertEqual(self._count(), before + 1)
+        self.assertEqual(Leaves.search_count([
+            ("name", "=", "Patriots' Day"), ("company_id", "=", company.id),
+        ]), 1)

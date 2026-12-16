@@ -8,7 +8,8 @@
                 <p class="text-muted">
                     Adds the legal holidays in M.G.L. c.4, s.7 for the year, including
                     Patriots' Day and Juneteenth, with Sunday holidays observed on Monday.
-                    Holidays already present are skipped.
+                    Days that already have a holiday, such as the US federal holidays
+                    Odoo adds, are skipped.
                 </p>
                 <group>
                     <field name="year" options="{'enable_formatting': false}"/>

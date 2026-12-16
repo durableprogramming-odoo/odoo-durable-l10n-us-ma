@@ -213,6 +213,13 @@ Sunday holiday is observed on Monday. "Suffolk County" adds Evacuation Day
 (March 17) and Bunker Hill Day (June 17); applying the Sunday rule to those
 two is our reading. Running it twice adds nothing.
 
+Odoo 20 adds the US federal holidays to US companies on its own (a monthly
+cron, or Load Public Holidays). Two holidays can't overlap for the same
+working hours, so the wizard skips the days that already have one, as
+Odoo's loader does: with the federal list in place, a year adds Patriots'
+Day (and the Suffolk days when asked), and Saturday holidays keep the
+federal Friday substitute that Massachusetts doesn't observe.
+
 ## Testing
 
 The commands below assume Durable Programming's development workspace, where each
