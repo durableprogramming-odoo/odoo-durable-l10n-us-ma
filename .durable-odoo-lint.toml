@@ -1,0 +1,4 @@
+[rules]
+# Odoo 20 replaced security/ir.model.access.csv with security/ir.access.csv,
+# which P108 does not read yet. Every model has a row in ir.access.csv.
+P108 = "off"
